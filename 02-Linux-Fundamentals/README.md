@@ -39,9 +39,9 @@ The objective is to develop Linux command-line skills and understand how Linux s
 | 07 | Networking Commands | Planned |
 | 08 | Linux Logs and SOC Fundamentals | Planned |
 
-## Practical Exercises
+## Practical Documentation
 
-Commands, exercises, explanations and results will be documented in the `lessons` and `exercises` directories.
+Commands, exercises, explanations, observations and results are documented in individual Markdown files within this directory.
 
 ## Learning Outcomes
 
