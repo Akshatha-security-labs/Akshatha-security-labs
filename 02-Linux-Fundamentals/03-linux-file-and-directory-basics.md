@@ -2,7 +2,7 @@
 
 ## Objective
 
-Practise basic Linux commands for navigating directories, listing files, understanding file properties, creating files and directories, and managing file content.
+Practise basic Linux commands for navigating directories, listing files, understanding file properties, creating files and directories, managing file content, and understanding Linux file permissions.
 
 **Lab Environment:** Kali Linux  
 **Learning Focus:** Linux Fundamentals for SOC Analyst
@@ -116,7 +116,198 @@ The number in the second column represents the number of hard links pointing to 
 
 ---
 
-## 3. Creating a Hard Link
+## 3. Linux File Permissions
+
+Linux uses permissions to control who can read, modify and execute files, and who can access directories.
+
+### 3.1 Understanding Permission Characters
+
+Linux uses three basic permission types:
+
+| Character | Meaning |
+|---|---|
+| `r` | Read |
+| `w` | Write |
+| `x` | Execute |
+| `-` | Permission not granted |
+
+The first character in a permission string identifies the file type:
+
+| Character | Meaning |
+|---|---|
+| `-` | Regular file |
+| `d` | Directory |
+| `l` | Symbolic link |
+
+### 3.2 Permission Groups
+
+Linux permissions are assigned to three groups:
+
+| Symbol | Meaning |
+|---|---|
+| `u` | User (owner) |
+| `g` | Group |
+| `o` | Others |
+| `a` | All (owner, group and others) |
+
+Example:
+
+```text
+-rwxrw-r--
+```
+
+Breaking it down:
+
+- `-` = Regular file
+- `rwx` = Owner has read, write and execute
+- `rw-` = Group has read and write
+- `r--` = Others have read only
+
+### 3.3 Numeric Permissions with chmod
+
+Linux uses numbers to represent file permissions.
+
+Each permission has a numeric value:
+
+| Number | Permission | Calculation |
+|---|---|---|
+| 0 | No permissions (`---`) | 0 |
+| 1 | Execute (`--x`) | 1 |
+| 2 | Write (`-w-`) | 2 |
+| 3 | Write and execute (`-wx`) | 2 + 1 |
+| 4 | Read (`r--`) | 4 |
+| 5 | Read and execute (`r-x`) | 4 + 1 |
+| 6 | Read and write (`rw-`) | 4 + 2 |
+| 7 | Read, write and execute (`rwx`) | 4 + 2 + 1 |
+
+Each digit in a three-digit permission value represents one permission group:
+
+- First digit: Owner
+- Second digit: Group
+- Third digit: Others
+
+#### Examples
+
+| Command | Owner | Group | Others |
+|---|---|---|---|
+| `chmod 660 file.txt` | `rw-` | `rw-` | `---` |
+| `chmod 755 file.txt` | `rwx` | `r-x` | `r-x` |
+| `chmod 777 file.txt` | `rwx` | `rwx` | `rwx` |
+
+#### Practising Numeric Permissions
+
+Created a test file and checked its permissions:
+
+```bash
+touch permission-test.txt
+ls -l permission-test.txt
+```
+
+Changed permissions using numeric values:
+
+```bash
+chmod 660 permission-test.txt
+ls -l permission-test.txt
+
+chmod 755 permission-test.txt
+ls -l permission-test.txt
+```
+
+The permission string changed according to the numeric value used.
+
+**Security note:** `777` grants read, write and execute permissions to everyone. Avoid using it unnecessarily because it can create security risks.
+
+### 3.4 Symbolic Permissions with chmod
+
+Symbolic permissions use letters and operators to change file permissions.
+
+#### Permission Groups
+
+| Symbol | Meaning |
+|---|---|
+| `u` | Owner |
+| `g` | Group |
+| `o` | Others |
+| `a` | All |
+
+#### Permission Operators
+
+| Symbol | Meaning |
+|---|---|
+| `+` | Add permission |
+| `-` | Remove permission |
+| `=` | Set permissions exactly |
+
+#### Examples of Symbolic Permissions
+
+| Command | Meaning |
+|---|---|
+| `chmod g+w file.txt` | Add write permission to Group |
+| `chmod g-w file.txt` | Remove write permission from Group |
+| `chmod o-r file.txt` | Remove read permission from Others |
+| `chmod u+x file.txt` | Add execute permission to Owner |
+| `chmod u-w file.txt` | Remove write permission from Owner |
+| `chmod a+x file.txt` | Add execute permission to everyone |
+| `chmod g=rw file.txt` | Set Group permissions to read and write only |
+| `chmod u=rx file.txt` | Set Owner permissions to read and execute only |
+| `chmod a=r file.txt` | Set everyone to read-only permissions |
+| `chmod o= file.txt` | Remove all permissions from Others |
+
+#### Understanding the Operators
+
+**`+` – Add permissions**
+
+```bash
+chmod g+w file.txt
+```
+
+Adds write permission to Group.
+
+**`-` – Remove permissions**
+
+```bash
+chmod o-r file.txt
+```
+
+Removes read permission from Others.
+
+**`=` – Set permissions exactly**
+
+```bash
+chmod u=rw file.txt
+```
+
+Sets Owner permissions to read and write only.
+
+The equals operator replaces the existing permissions for the selected group.
+
+For example:
+
+```bash
+chmod o= file.txt
+```
+
+Sets Others to have no permissions.
+
+### 3.5 Checking File Permissions
+
+Used `ls -l` to inspect file permissions:
+
+```bash
+ls -l permission-test.txt
+```
+
+Example output:
+
+```text
+-rw-rw-r-- 1 kali kali 0 Dec 7 20:47 permission-test.txt
+```
+
+The permission string shows the file type and permissions for Owner, Group and Others.
+
+---
+
+## 4. Creating a Hard Link
 
 Create an empty file:
 
@@ -160,7 +351,7 @@ Hello Linux
 
 ---
 
-## 4. Directory Navigation
+## 5. Directory Navigation
 
 ### `pwd`
 
@@ -213,7 +404,7 @@ cd /
 
 ---
 
-## 5. Creating and Removing Directories
+## 6. Creating and Removing Directories
 
 ### `mkdir`
 
@@ -241,7 +432,7 @@ Note: `rmdir` only removes empty directories.
 
 ---
 
-## 6. Creating and Reading Files
+## 7. Creating and Reading Files
 
 ### `touch`
 
@@ -269,7 +460,7 @@ echo "Linux is important for SOC learning"
 
 ---
 
-## 7. Writing and Appending File Content
+## 8. Writing and Appending File Content
 
 ### `>` – Overwrite
 
@@ -296,7 +487,7 @@ echo "Learning commands for SOC" >> notes.txt
 
 ---
 
-## 8. Command History
+## 9. Command History
 
 ### `history`
 
@@ -336,7 +527,7 @@ Always check the command before repeating it.
 
 ---
 
-## 9. Commands Practised
+## 10. Commands Practised
 
 | Command | Purpose |
 |---|---|
@@ -344,6 +535,7 @@ Always check the command before repeating it.
 | `ls` | List files and directories |
 | `ls -l` | Detailed listing |
 | `ls -a` | Show hidden entries |
+| `ls -la` | Detailed listing including hidden entries |
 | `ls -lh` | Human-readable file sizes |
 | `cd` | Change directory |
 | `mkdir` | Create directory |
@@ -354,19 +546,24 @@ Always check the command before repeating it.
 | `ln` | Create a hard link |
 | `history` | Display command history |
 | `grep` | Search matching text |
+| `chmod` | Change file permissions |
 
 ---
 
-## 10. SOC Analyst Relevance
+## 11. SOC Analyst Relevance
 
 These commands provide foundational skills for:
 
 - Navigating Linux systems
 - Listing files and directories
 - Checking file ownership and size
+- Understanding file permissions
+- Identifying which users and groups have access to files
 - Understanding hard links
 - Creating investigation notes
 - Reviewing shell command history
+
+Understanding Linux permissions is useful when investigating access-related security issues and checking whether files have appropriate permissions.
 
 Shell history can provide useful investigative clues, but it is not a complete or tamper-proof audit log.
 
@@ -385,3 +582,10 @@ Completed practical exercises:
 - Creating and reading files
 - Overwriting and appending file content
 - Viewing command history
+- Understanding Linux permission characters (`r`, `w`, `x`)
+- Understanding permission groups (`u`, `g`, `o`, `a`)
+- Understanding numeric permission values (0–7)
+- Practising numeric permissions (`660`, `755`, `777`)
+- Understanding symbolic permission operators (`+`, `-`, `=`)
+- Practising symbolic permissions with `chmod`
+- Checking file permissions using `ls -l`
