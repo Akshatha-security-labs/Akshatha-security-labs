@@ -151,4 +151,4 @@ Understanding Linux directories is useful during basic SOC investigations:
 - Virtualization: Oracle VirtualBox
 - Host Operating System: Windows 11
 
-**Status:** Beginner-level directory structure exploration completed through practical exercises. Further exploration of individual directories and their contents can be continued as needed.
+**Status:** Beginner-level directory structure exploration completed through practical exercises. 
