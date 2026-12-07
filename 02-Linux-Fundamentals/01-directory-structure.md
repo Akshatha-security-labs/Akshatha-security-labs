@@ -10,35 +10,35 @@ Understanding the directory structure helps users and security analysts locate s
 
 The flowchart groups important Linux directories by their purpose.
 
-```mermaid
-flowchart TD
-    A["/ Root Directory"]
 
-    A --> B["User and Configuration"]
-    A --> C["Logs and Runtime"]
-    A --> D["System and Devices"]
+flowchart TB
+    A["/  Root Directory"]
+
+    A --> B["User"]
+    A --> C["System"]
+    A --> D["Logs and Temporary Data"]
     A --> E["Software"]
     A --> F["Mounts and Services"]
 
-    B --> B1["/home – User files"]
-    B --> B2["/root – Root user's home"]
-    B --> B3["/etc – Configuration"]
+    B --> B1["/home"]
+    B --> B2["/root"]
 
-    C --> C1["/var/log – System logs"]
-    C --> C2["/tmp – Temporary files"]
-    C --> C3["/run – Runtime information"]
+    C --> C1["/boot"]
+    C --> C2["/etc"]
+    C --> C3["/dev"]
+    C --> C4["/proc"]
+    C --> C5["/sys"]
 
-    D --> D1["/boot – Boot files"]
-    D --> D2["/dev – Device files"]
-    D --> D3["/proc – Process information"]
-    D --> D4["/sys – Kernel and device information"]
+    D --> D1["/var/log"]
+    D --> D2["/tmp"]
+    D --> D3["/run"]
 
-    E --> E1["/usr – Applications and utilities"]
-    E --> E2["/opt – Optional software"]
+    E --> E1["/usr"]
+    E --> E2["/opt"]
 
-    F --> F1["/mnt and /media – Mount points"]
-    F --> F2["/srv – Service data"]
-```
+    F --> F1["/mnt"]
+    F --> F2["/media"]
+    F --> F3["/srv"]
 
 
 ## 3. Important Linux Directories
