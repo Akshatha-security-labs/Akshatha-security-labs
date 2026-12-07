@@ -8,27 +8,38 @@ Understanding the directory structure helps users and security analysts locate s
 
 ## 2. Linux Directory Structure – Flowchart
 
-The following flowchart shows the root directory and some of its important directories.
+The flowchart groups important Linux directories by their purpose.
 
 ```mermaid
 flowchart TD
-    A["/ (Root Directory)"]
-    A --> B["/home – User files"]
-    A --> C["/root – Root user's home"]
-    A --> D["/etc – Configuration files"]
-    A --> E["/var – Variable data"]
-    E --> F["/var/log – System logs"]
-    A --> G["/tmp – Temporary files"]
-    A --> H["/boot – Boot files"]
-    A --> I["/dev – Device files"]
-    A --> J["/proc – Process and system information"]
-    A --> K["/sys – Device and kernel information"]
-    A --> L["/run – Runtime information"]
-    A --> M["/usr – Applications and utilities"]
-    A --> N["/opt – Optional software"]
-    A --> O["/mnt and /media – Mount points"]
-    A --> P["/srv – Service data"]
+    A["/ Root Directory"]
+
+    A --> B["User and Configuration"]
+    A --> C["Logs and Runtime"]
+    A --> D["System and Devices"]
+    A --> E["Software"]
+    A --> F["Mounts and Services"]
+
+    B --> B1["/home – User files"]
+    B --> B2["/root – Root user's home"]
+    B --> B3["/etc – Configuration"]
+
+    C --> C1["/var/log – System logs"]
+    C --> C2["/tmp – Temporary files"]
+    C --> C3["/run – Runtime information"]
+
+    D --> D1["/boot – Boot files"]
+    D --> D2["/dev – Device files"]
+    D --> D3["/proc – Process information"]
+    D --> D4["/sys – Kernel and device information"]
+
+    E --> E1["/usr – Applications and utilities"]
+    E --> E2["/opt – Optional software"]
+
+    F --> F1["/mnt and /media – Mount points"]
+    F --> F2["/srv – Service data"]
 ```
+
 
 ## 3. Important Linux Directories
 
