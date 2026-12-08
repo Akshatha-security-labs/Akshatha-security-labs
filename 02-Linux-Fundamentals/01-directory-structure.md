@@ -8,27 +8,26 @@ Understanding the directory structure helps users and security analysts locate s
 
 ## 2. Linux Directory Structure – Flowchart
 
-The following flowchart shows the root directory and some of its important directories.
-
 ```mermaid
 flowchart TD
-    A["/ (Root Directory)"]
-    A --> B["/home – User files"]
-    A --> C["/root – Root user's home"]
-    A --> D["/etc – Configuration files"]
-    A --> E["/var – Variable data"]
-    E --> F["/var/log – System logs"]
-    A --> G["/tmp – Temporary files"]
-    A --> H["/boot – Boot files"]
-    A --> I["/dev – Device files"]
-    A --> J["/proc – Process and system information"]
-    A --> K["/sys – Device and kernel information"]
-    A --> L["/run – Runtime information"]
-    A --> M["/usr – Applications and utilities"]
-    A --> N["/opt – Optional software"]
-    A --> O["/mnt and /media – Mount points"]
-    A --> P["/srv – Service data"]
+    A["/ Root Directory"]
+    A --> B["/home - User files"]
+    A --> C["/root - Root user's home"]
+    A --> D["/etc - Configuration"]
+    A --> E["/var - Variable data"]
+    E --> E1["/var/log - System logs"]
+    A --> F["/boot - Boot files"]
+    A --> G["/dev - Device files"]
+    A --> H["/proc - Process information"]
+    A --> I["/sys - Kernel and device information"]
+    A --> J["/tmp - Temporary files"]
+    A --> K["/run - Runtime information"]
+    A --> L["/usr - Applications and utilities"]
+    A --> M["/opt - Optional software"]
+    A --> N["/mnt and /media - Mount points"]
+    A --> O["/srv - Service data"]
 ```
+
 
 ## 3. Important Linux Directories
 
@@ -152,4 +151,4 @@ Understanding Linux directories is useful during basic SOC investigations:
 - Virtualization: Oracle VirtualBox
 - Host Operating System: Windows 11
 
-**Status:** Beginner-level directory structure exploration completed through practical exercises. Further exploration of individual directories and their contents can be continued as needed.
+**Status:** Beginner-level directory structure exploration completed through practical exercises. 
