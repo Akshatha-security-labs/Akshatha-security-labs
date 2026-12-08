@@ -28,7 +28,6 @@ flowchart TD
     A --> O["/srv - Service data"]
 ```
 
-
 ## 3. Important Linux Directories
 
 | Directory | Purpose |
@@ -151,4 +150,12 @@ Understanding Linux directories is useful during basic SOC investigations:
 - Virtualization: Oracle VirtualBox
 - Host Operating System: Windows 11
 
-**Status:** Beginner-level directory structure exploration completed through practical exercises. 
+**Status:** Beginner-level directory structure exploration completed through practical exercises.
+
+## 9. Screenshots and Practical Evidence
+
+### Linux Directory Structure Exploration
+
+The following screenshot shows my practical exploration of the Linux directory structure using Kali Linux terminal commands.
+
+![Linux Directory Structure](screenshots/01-directory-structure/01-linux-directory-structure.png)
