@@ -206,4 +206,79 @@ sudo grep -ai "password check failed" /var/log/auth.log | wc -l
 
 ## 7. Understanding Pipes
 
-The pipe symbol `|` passes the output of
+The pipe symbol `|` passes the output of one command to another command.
+
+Example:
+
+```bash
+sudo grep -ai "password check failed" /var/log/auth.log | wc -l
+```
+
+- `grep` searches for matching log entries.
+- `wc -l` counts the matching output lines.
+
+This is useful when analysing large log files.
+
+## 8. SOC Analyst Relevance
+
+Authentication log analysis is an important task for a Junior SOC Analyst.
+
+It helps an analyst:
+
+- Identify password verification failures.
+- Investigate user login and session activity.
+- Review commands executed with elevated privileges.
+- Investigate SSH authentication activity.
+- Filter relevant events from large log files.
+- Recognise the difference between actual security events and investigation-related audit records.
+
+Repeated authentication failures may require further investigation. A single failed password attempt does not automatically indicate a brute-force attack.
+
+An analyst should examine timestamps, frequency, affected accounts and other related events before drawing conclusions.
+
+## 9. Practical Environment
+
+| Component | Details |
+|---|---|
+| Host operating system | Windows 11 |
+| Virtualisation | Oracle VirtualBox |
+| Linux distribution | Kali Linux |
+| Log file | `/var/log/auth.log` |
+| Tools | Terminal, grep, tail, wc |
+| SSH service | OpenSSH |
+
+## 10. Commands Practised
+
+| Command | Purpose |
+|---|---|
+| `ls -l` | Check file permissions and ownership |
+| `tail -n 10` | Display latest log entries |
+| `grep -i` | Search without case sensitivity |
+| `grep -a` | Treat binary data as text |
+| `grep -v` | Exclude matching lines |
+| `grep -E` | Search using extended regular expressions |
+| `grep -aiE` | Combine grep options |
+| `wc -l` | Count lines |
+| `service ssh start` | Start SSH service |
+| `service ssh status` | Check SSH service status |
+| `ssh kali@localhost` | Establish a local SSH connection |
+| `exit` | Close the SSH session |
+
+## 11. Learning Progress
+
+**Completed practical activities:**
+
+- Explored `/var/log/auth.log`.
+- Checked authentication log permissions and ownership.
+- Investigated password verification failures.
+- Practised grep options and filtering.
+- Reviewed sudo activity.
+- Investigated user session activity.
+- Started the SSH service.
+- Established and closed a local SSH connection.
+- Inspected SSH authentication events.
+- Used pipes and line counting.
+
+**Key takeaway:**
+
+Linux authentication logs provide useful information about user authentication, session activity and privilege-related operations. Learning to filter and interpret these events is an important foundation for SOC monitoring and investigation.
