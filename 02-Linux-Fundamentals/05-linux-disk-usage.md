@@ -95,7 +95,7 @@ This demonstrated how Linux permissions can restrict access to system directorie
 
 The following screenshot shows practical exercises using `df`, `du`, `ls -ld`, `groups` and `sudo`.
 
-![Linux Disk Usage Investigation](screenshots/02-disk-usage/01-linux-disk-usage.png)
+![Linux Disk Usage Investigation](https://raw.githubusercontent.com/Akshatha-security-labs/Akshatha-security-labs/main/02-Linux-Fundamentals/screenshots/02-disk-usage/01-linux-disk-usage.png)
 
 ## 7. SOC Analyst Relevance
 
