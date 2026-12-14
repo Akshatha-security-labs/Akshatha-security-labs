@@ -6,6 +6,8 @@ Linux authentication logs provide information about authentication activities, u
 
 In this practical exercise, I used the Kali Linux command line to explore authentication logs, identify password verification failures, investigate user sessions and analyse SSH activity.
 
+The practical included both local SSH authentication and remote SSH authentication between two Linux virtual machines.
+
 ## 2. Authentication Log File
 
 **Log file location:**
@@ -85,6 +87,8 @@ The following grep options were explored:
 | `-v` | Display lines that do not match |
 | `-w` | Match whole words |
 | `-E` | Use extended regular expressions |
+| `-c` | Count matching lines |
+| `-n` | Display matching line numbers |
 
 ## 5. Investigating Authentication Activities
 
@@ -126,7 +130,7 @@ sudo service ssh status
 
 The service was shown as active and running.
 
-### 5.4 Establishing an SSH Connection
+### 5.4 Establishing a Local SSH Connection
 
 I opened a second terminal on the Kali machine and established a local SSH connection:
 
@@ -204,7 +208,7 @@ sudo grep -ai "password check failed" /var/log/auth.log | wc -l
 
 **Note:** A broad search may also match sudo audit entries containing the search command itself. Always inspect the matching lines before reporting a count.
 
-## 7. Understanding Pipes
+## 7. Understanding Pipes and Log Monitoring
 
 The pipe symbol `|` passes the output of one command to another command.
 
@@ -219,7 +223,226 @@ sudo grep -ai "password check failed" /var/log/auth.log | wc -l
 
 This is useful when analysing large log files.
 
-## 8. SOC Analyst Relevance
+### 7.1 Using Head and Tail
+
+The `head` command displays the beginning of a file, while `tail` displays the end of a file.
+
+To display the latest 10 authentication log entries:
+
+```bash
+sudo tail -n 10 /var/log/auth.log
+```
+
+To display the latest 100 entries:
+
+```bash
+sudo tail -n 100 /var/log/auth.log
+```
+
+To monitor recent authentication activity, `tail` can be combined with `grep` using a pipe.
+
+Example – displaying failed password events from the latest 100 log entries:
+
+```bash
+sudo tail -n 100 /var/log/auth.log | grep "Failed password"
+```
+
+Example – displaying successful password authentication events:
+
+```bash
+sudo tail -n 100 /var/log/auth.log | grep "Accepted password"
+```
+
+**SOC relevance:**
+
+Combining `tail` and `grep` helps an analyst focus on recent events and extract relevant authentication activity without displaying the entire log file.
+
+### Screenshot 07 – Head and Tail Log Monitoring
+
+![Head and tail log monitoring](screenshots/05-authentication-log-analysis/07-head-tail-log-monitoring.png)
+
+## 8. Remote SSH Authentication Investigation – Ubuntu to Kali
+
+### 8.1 Lab Environment
+
+To investigate remote SSH authentication, I used two Linux virtual machines in my VirtualBox home lab.
+
+| Component | Details |
+|---|---|
+| SSH client | Ubuntu Linux |
+| SSH server | Kali Linux |
+| Kali IP address | `192.168.56.10` |
+| Ubuntu IP address | `192.168.56.30` |
+| SSH port | `22` |
+| Authentication log | `/var/log/auth.log` |
+| SSH service | OpenSSH |
+
+Ubuntu was used as the SSH client, while Kali acted as the SSH server.
+
+### 8.2 Generating Failed SSH Authentication Attempts
+
+From the Ubuntu terminal, I attempted to connect to Kali:
+
+```bash
+ssh kali@192.168.56.10
+```
+
+I intentionally entered an incorrect password three times.
+
+The connection was rejected, and the terminal displayed:
+
+```text
+Permission denied (publickey,password).
+```
+
+This generated failed SSH authentication events on the Kali server.
+
+### 8.3 Investigating Failed SSH Logins
+
+On Kali, I searched the recent authentication log entries:
+
+```bash
+sudo tail -n 100 /var/log/auth.log | grep "Failed password"
+```
+
+**Observed log entries:**
+
+```text
+Failed password for kali from 192.168.56.30 port 45134 ssh2
+Failed password for kali from 192.168.56.30 port 45134 ssh2
+Failed password for kali from 192.168.56.30 port 45134 ssh2
+```
+
+**Investigation findings:**
+
+- Target username: `kali`
+- Source IP address: `192.168.56.30`
+- Source port: `45134`
+- Failed password attempts: 3
+- Protocol: SSH2
+- Result: Authentication failed
+
+The logs also contained a connection-closed event and a PAM message indicating two additional authentication failures. These were not counted as additional password attempts.
+
+### Screenshot 08 – SSH Failed Login Investigation
+
+![SSH failed login investigation](screenshots/05-authentication-log-analysis/08-ssh-failed-login-investigation.png)
+
+### 8.4 Generating a Successful SSH Login
+
+After the failed attempts, I initiated another SSH connection from Ubuntu:
+
+```bash
+ssh kali@192.168.56.10
+```
+
+This time, I entered the correct password.
+
+The connection was successful, and the Kali Linux login banner was displayed.
+
+### 8.5 Investigating Successful SSH Authentication
+
+On Kali, I searched for successful password authentication events:
+
+```bash
+sudo tail -n 100 /var/log/auth.log | grep "Accepted password"
+```
+
+**Observed log entry:**
+
+```text
+2026-12-14T14:36:55.075823+01:00 kali sshd-session[31816]: Accepted password for kali from 192.168.56.30 port 47804 ssh2
+```
+
+**Investigation findings:**
+
+- Target username: `kali`
+- Source IP address: `192.168.56.30`
+- Source port: `47804`
+- SSH process PID: `31816`
+- Authentication method: Password
+- Result: Authentication successful
+
+### Screenshot 09 – SSH Successful Login Investigation
+
+![SSH successful login investigation](screenshots/05-authentication-log-analysis/09-ssh-successful-login-investigation.png)
+
+### 8.6 Investigating SSH Session Opening
+
+After successful authentication, I searched for SSH session-opening events:
+
+```bash
+sudo tail -n 100 /var/log/auth.log | grep "session opened for user kali"
+```
+
+The output included the following SSH event:
+
+```text
+2026-12-14T14:36:55.119105+01:00 kali sshd-session[31816]: pam_unix(sshd:session): session opened for user kali(uid=1000) by kali(uid=0)
+```
+
+**Investigation findings:**
+
+- Process: `sshd-session`
+- PID: `31816`
+- User: `kali`
+- Event: Session opened
+- Authentication: Successful SSH login
+
+Other matching entries belonged to local graphical login and systemd-user sessions. Therefore, the process name was checked to distinguish SSH activity from other user sessions.
+
+### Screenshot 10 – SSH Session Opened
+
+![SSH session opened](screenshots/05-authentication-log-analysis/10-ssh-session-opened.png)
+
+### 8.7 Investigating SSH Session Closure
+
+After the SSH practical, I searched for session-closure events:
+
+```bash
+sudo tail -n 100 /var/log/auth.log | grep "session closed for user kali"
+```
+
+**Observed log entry:**
+
+```text
+2026-12-14T15:01:25.893495+01:00 kali sshd-session[4323]: pam_unix(sshd:session): session closed for user kali
+```
+
+**Investigation findings:**
+
+- Process: `sshd-session`
+- PID: `4323`
+- User: `kali`
+- Event: Session closed
+
+The PID differs from the earlier session-opening event (PID `31816`). Therefore, this closure event is documented as a separate observed SSH session event rather than being directly attributed to that earlier session.
+
+### Screenshot 11 – SSH Session Closed
+
+![SSH session closed](screenshots/05-authentication-log-analysis/11-ssh-session-closed.png)
+
+### 8.8 Remote SSH Investigation Timeline
+
+| Time | Event | Observation |
+|---|---|---|
+| 14:35:30–14:35:44 | Failed authentication | Three incorrect password attempts |
+| 14:35:44 | Connection closed | Authentication did not succeed |
+| 14:36:55 | Successful authentication | Password accepted for `kali` |
+| 14:36:55 | Session opened | SSH session recorded by PAM |
+| 15:01:25 | Session closed | SSH session closure event recorded |
+
+**Key observations:**
+
+- Three failed SSH password attempts originated from Ubuntu.
+- All three attempts targeted the Kali user account.
+- A subsequent SSH login from the same source IP was successful.
+- The source IP was `192.168.56.30`.
+- The SSH server recorded successful authentication and session activity.
+
+Because these events were intentionally generated in my own lab, they represent controlled authentication testing rather than evidence of an actual attack.
+
+## 9. SOC Analyst Relevance
 
 Authentication log analysis is an important task for a Junior SOC Analyst.
 
@@ -229,42 +452,52 @@ It helps an analyst:
 - Investigate user login and session activity.
 - Review commands executed with elevated privileges.
 - Investigate SSH authentication activity.
+- Identify source IP addresses associated with login attempts.
+- Distinguish local and remote authentication activity.
 - Filter relevant events from large log files.
+- Correlate failed and successful authentication events.
 - Recognise the difference between actual security events and investigation-related audit records.
 
 Repeated authentication failures may require further investigation. A single failed password attempt does not automatically indicate a brute-force attack.
 
-An analyst should examine timestamps, frequency, affected accounts and other related events before drawing conclusions.
+An analyst should examine timestamps, frequency, affected accounts, source IP addresses and related successful logins before drawing conclusions.
 
-## 9. Practical Environment
+## 10. Practical Environment
 
 | Component | Details |
 |---|---|
 | Host operating system | Windows 11 |
 | Virtualisation | Oracle VirtualBox |
-| Linux distribution | Kali Linux |
-| Log file | `/var/log/auth.log` |
+| Linux distributions | Kali Linux and Ubuntu |
+| Authentication log | `/var/log/auth.log` |
 | Tools | Terminal, grep, tail, wc |
 | SSH service | OpenSSH |
+| SSH client | Ubuntu |
+| SSH server | Kali Linux |
 
-## 10. Commands Practised
+## 11. Commands Practised
 
 | Command | Purpose |
 |---|---|
 | `ls -l` | Check file permissions and ownership |
 | `tail -n 10` | Display latest log entries |
+| `tail -n 100` | Display latest 100 log entries |
 | `grep -i` | Search without case sensitivity |
 | `grep -a` | Treat binary data as text |
 | `grep -v` | Exclude matching lines |
 | `grep -E` | Search using extended regular expressions |
+| `grep -c` | Count matching lines |
+| `grep -n` | Display matching line numbers |
 | `grep -aiE` | Combine grep options |
 | `wc -l` | Count lines |
+| `tail \| grep` | Filter recent log entries |
 | `service ssh start` | Start SSH service |
 | `service ssh status` | Check SSH service status |
 | `ssh kali@localhost` | Establish a local SSH connection |
+| `ssh kali@192.168.56.10` | Establish a remote SSH connection from Ubuntu to Kali |
 | `exit` | Close the SSH session |
 
-## 11. Learning Progress
+## 12. Learning Progress
 
 **Completed practical activities:**
 
@@ -278,7 +511,15 @@ An analyst should examine timestamps, frequency, affected accounts and other rel
 - Established and closed a local SSH connection.
 - Inspected SSH authentication events.
 - Used pipes and line counting.
+- Practised recent log monitoring using `tail`.
+- Generated failed SSH authentication attempts from Ubuntu to Kali.
+- Generated a successful remote SSH login.
+- Identified the source IP address in SSH authentication logs.
+- Investigated SSH session-opening and session-closing events.
+- Correlated authentication events using timestamps and process information.
 
 **Key takeaway:**
 
-Linux authentication logs provide useful information about user authentication, session activity and privilege-related operations. Learning to filter and interpret these events is an important foundation for SOC monitoring and investigation.
+Linux authentication logs provide useful information about user authentication, session activity and privilege-related operations.
+
+Learning to filter, correlate and interpret these events is an important foundation for SOC monitoring and investigation.
