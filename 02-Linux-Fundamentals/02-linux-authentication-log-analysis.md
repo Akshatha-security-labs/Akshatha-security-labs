@@ -442,6 +442,87 @@ The PID differs from the earlier session-opening event (PID `31816`). Therefore,
 
 Because these events were intentionally generated in my own lab, they represent controlled authentication testing rather than evidence of an actual attack.
 
+## Filtering and Counting SSH Failed Login Attempts
+
+### 1. Identifying Failed SSH Authentication Events
+
+The following command was used to search the authentication log for failed password attempts:
+
+```bash
+sudo grep "Failed password" /var/log/auth.log
+```
+
+The initial search returned both SSH authentication events and some `sudo` audit records containing the searched text.
+
+### 2. Refining the Search Results
+
+To identify SSH-related failed authentication events, the search was refined using multiple `grep` filters:
+
+```bash
+sudo grep "Failed password" /var/log/auth.log | grep "sshd-session"
+```
+
+The search still included a `sudo` audit record because the command itself contained the search pattern.
+
+To exclude these records, an additional filter was applied:
+
+```bash
+sudo grep "Failed password" /var/log/auth.log | grep "sshd-session" | grep -v "sudo:"
+```
+
+**Understanding the filters:**
+
+- `grep "Failed password"` – searches for failed password authentication messages.
+- `grep "sshd-session"` – keeps SSH session-related records.
+- `grep -v "sudo:"` – excludes lines containing `sudo:`.
+
+### 3. Counting Failed SSH Authentication Events
+
+After refining the search results, `wc -l` was used to count the matching entries.
+
+```bash
+sudo grep "Failed password" /var/log/auth.log | grep "sshd-session" | grep -v "sudo:" | wc -l
+```
+
+**Observed output:**
+
+```text
+3
+```
+
+### 4. Investigation Findings
+
+The refined search identified three failed SSH password authentication attempts.
+
+| Attribute | Observed value |
+|---|---|
+| Target username | kali |
+| Source IP address | 192.168.56.30 |
+| Destination system | Kali Linux |
+| Source system | Ubuntu Linux |
+| Failed authentication attempts | 3 |
+| SSH service | sshd-session |
+
+These were intentionally generated during the Ubuntu-to-Kali SSH lab exercise.
+
+### 5. SOC Analyst Relevance
+
+This practical demonstrated how to:
+
+- Search Linux authentication logs for failed SSH login events.
+- Refine search results using multiple `grep` filters.
+- Exclude unrelated `sudo` audit records.
+- Count matching authentication events using `wc -l`.
+- Validate search results before reporting an event count.
+
+This highlights the importance of filtering and validating log entries to avoid inaccurate event counts.
+
+### 6. Screenshot Evidence
+
+**SSH Failed Login Filtering and Counting**
+
+![SSH failed login filtering and counting](https://raw.githubusercontent.com/Akshatha-security-labs/Akshatha-security-labs/main/02-Linux-Fundamentals/screenshots/05-authentication-log-analysis/12-ssh-failed-login-filtering-and-counting.png)
+
 ## 9. SOC Analyst Relevance
 
 Authentication log analysis is an important task for a Junior SOC Analyst.
