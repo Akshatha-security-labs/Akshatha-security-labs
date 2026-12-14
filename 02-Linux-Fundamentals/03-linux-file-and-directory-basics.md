@@ -539,7 +539,255 @@ Always check the command before repeating it.
 
 ---
 
-## 10. Commands Practised
+## 10. Copying and Moving Files
+
+### 10.1 `cp` – Copy Files
+
+The `cp` command copies files from one location to another.
+
+Create a test file:
+
+```bash
+touch original.txt
+```
+
+Copy the file:
+
+```bash
+cp original.txt copy.txt
+```
+
+Verify the copied file:
+
+```bash
+ls -l
+```
+
+Check its content:
+
+```bash
+cat copy.txt
+```
+
+The copied file is a separate file from the original.
+
+### 10.2 `mv` – Move or Rename Files
+
+The `mv` command is used to move files between directories or rename files.
+
+#### Rename a File
+
+```bash
+mv copy.txt renamed-copy.txt
+```
+
+Verify the renamed file:
+
+```bash
+ls -l
+```
+
+#### Create a Directory
+
+```bash
+mkdir archive
+```
+
+#### Move a File into a Directory
+
+```bash
+mv renamed-copy.txt archive/
+```
+
+Verify the file location:
+
+```bash
+ls -l archive/
+```
+
+The file is now inside the `archive` directory.
+
+### Useful Command Difference
+
+| Command | Purpose |
+|---|---|
+| `cp` | Copies a file |
+| `mv` | Moves or renames a file |
+
+#### Practical Evidence – Copying Files
+
+![Copy Files](screenshots/03-files-and-directory-basics/04-copy-files.png)
+
+#### Practical Evidence – Moving and Renaming Files
+
+![Move and Rename Files](screenshots/03-files-and-directory-basics/05-move-rename-files.png)
+
+---
+
+## 11. Removing Files and Directories
+
+Linux provides commands to remove files and directories.
+
+**Important:** Be careful when using deletion commands. Files removed with `rm` are generally not moved to a recycle bin.
+
+### 11.1 `rm` – Remove a File
+
+Create a test file:
+
+```bash
+touch delete-me.txt
+```
+
+Remove the file:
+
+```bash
+rm delete-me.txt
+```
+
+Verify that it has been removed:
+
+```bash
+ls -l
+```
+
+### 11.2 `rm -i` – Interactive Removal
+
+The `-i` option asks for confirmation before removing a file.
+
+Create a test file:
+
+```bash
+touch delete-me.txt
+```
+
+Run:
+
+```bash
+rm -i delete-me.txt
+```
+
+Linux asks for confirmation:
+
+```text
+rm: remove regular empty file 'delete-me.txt'?
+```
+
+Enter `y` to confirm removal.
+
+### 11.3 `rm -r` – Remove a Directory and Its Contents
+
+The `-r` option means recursive. It removes a directory and its contents, including files and subdirectories.
+
+Create a test directory and file:
+
+```bash
+mkdir test-delete
+touch test-delete/sample.txt
+```
+
+Remove the directory and its contents:
+
+```bash
+rm -r test-delete
+```
+
+Verify that the directory has been removed:
+
+```bash
+ls -l
+```
+
+**Security note:** Always verify the target path before running `rm -r`. Avoid using recursive deletion on directories unless you are certain they are safe to remove.
+
+#### Practical Evidence – Removing Files and Directories
+
+![Remove Files and Directories](screenshots/03-files-and-directory-basics/06-remove-files-directories.png)
+
+---
+
+## 12. Identifying and Finding Files
+
+These commands help identify file types and locate files within directories.
+
+### 12.1 `file` – Identify File Type
+
+The `file` command identifies the type of a file based on its contents and characteristics.
+
+Check a file:
+
+```bash
+file original.txt
+```
+
+Check a file inside a directory:
+
+```bash
+file archive/renamed-copy.txt
+```
+
+Example output:
+
+```text
+original.txt: ASCII text
+```
+
+This indicates that the file contains plain ASCII text.
+
+The extension alone does not always determine the actual file type. The `file` command helps inspect what a file really contains.
+
+#### Practical Evidence – Identifying File Types
+
+![File Types](screenshots/03-files-and-directory-basics/07-file-types.png)
+
+### 12.2 `find` – Search for Files and Directories
+
+The `find` command searches for files and directories within a specified location.
+
+#### Find All Files
+
+```bash
+find . -type f
+```
+
+Explanation:
+
+- `find` – Search for files and directories.
+- `.` – Start searching from the current directory.
+- `-type f` – Display regular files only.
+
+#### Find Files by Name
+
+```bash
+find . -name "*.txt"
+```
+
+This searches for files with the `.txt` extension.
+
+The quotation marks protect the wildcard pattern from being expanded by the shell before `find` processes it.
+
+#### Find Directories Only
+
+```bash
+find . -type d
+```
+
+The `-type d` option searches for directories only.
+
+### Useful `find` Options
+
+| Option | Meaning |
+|---|---|
+| `-type f` | Search for regular files |
+| `-type d` | Search for directories |
+| `-name` | Search by filename or pattern |
+
+#### Practical Evidence – Finding Files
+
+![Find Files](screenshots/03-files-and-directory-basics/08-find-files.png)
+
+---
+
+## 13. Commands Practised
 
 | Command | Purpose |
 |---|---|
@@ -559,45 +807,73 @@ Always check the command before repeating it.
 | `history` | Display command history |
 | `grep` | Search matching text |
 | `chmod` | Change file permissions |
+| `cp` | Copy files |
+| `mv` | Move or rename files |
+| `rm` | Remove files |
+| `rm -i` | Remove files after confirmation |
+| `rm -r` | Remove directories and their contents recursively |
+| `file` | Identify file types |
+| `find` | Search for files and directories |
+| `find -type f` | Find regular files |
+| `find -type d` | Find directories |
+| `find -name` | Find files by name or pattern |
 
 ---
 
-## 11. SOC Analyst Relevance
+## 14. SOC Analyst Relevance
 
 These commands provide foundational skills for:
 
-- Navigating Linux systems
-- Listing files and directories
-- Checking file ownership and size
-- Understanding file permissions
-- Identifying which users and groups have access to files
-- Understanding hard links
-- Creating investigation notes
-- Reviewing shell command history
+- Navigating Linux systems.
+- Listing files and directories.
+- Checking file ownership and size.
+- Understanding file permissions.
+- Identifying which users and groups have access to files.
+- Understanding hard links.
+- Copying, moving and organising files.
+- Identifying file types.
+- Locating files and directories during an investigation.
+- Creating investigation notes.
+- Reviewing shell command history.
 
 Understanding Linux permissions is useful when investigating access-related security issues and checking whether files have appropriate permissions.
+
+File identification and search commands can help an analyst locate relevant files, inspect suspicious files and navigate directories during an investigation.
+
+Copying and moving files are useful when organising investigation evidence. Analysts should take care not to alter or delete original evidence.
 
 Shell history can provide useful investigative clues, but it is not a complete or tamper-proof audit log.
 
 ---
 
-## Learning Progress
+## 15. Learning Progress
 
 Completed practical exercises:
 
-- Linux directory navigation
-- File and directory listing
-- Understanding `ls -l` output
-- File owner, group, size and hard-link count
-- Creating and verifying hard links
-- Creating and removing directories
-- Creating and reading files
-- Overwriting and appending file content
-- Viewing command history
-- Understanding Linux permission characters (`r`, `w`, `x`)
-- Understanding permission groups (`u`, `g`, `o`, `a`)
-- Understanding numeric permission values (0–7)
-- Practising numeric permissions (`660`, `755`, `777`)
-- Understanding symbolic permission operators (`+`, `-`, `=`)
-- Practising symbolic permissions with `chmod`
-- Checking file permissions using `ls -l`
+- Linux directory navigation.
+- File and directory listing.
+- Understanding `ls -l` output.
+- File owner, group, size and hard-link count.
+- Creating and verifying hard links.
+- Creating and removing directories.
+- Creating and reading files.
+- Overwriting and appending file content.
+- Viewing command history.
+- Understanding Linux permission characters (`r`, `w`, `x`).
+- Understanding permission groups (`u`, `g`, `o`, `a`).
+- Understanding numeric permission values (0–7).
+- Practising numeric permissions (`660`, `755`, `777`).
+- Understanding symbolic permission operators (`+`, `-`, `=`).
+- Practising symbolic permissions with `chmod`.
+- Checking file permissions using `ls -l`.
+- Copying files using `cp`.
+- Renaming files using `mv`.
+- Moving files into directories using `mv`.
+- Removing files using `rm`.
+- Removing files with confirmation using `rm -i`.
+- Removing directories and their contents using `rm -r`.
+- Identifying file types using `file`.
+- Finding regular files using `find -type f`.
+- Finding directories using `find -type d`.
+- Searching for files by name using `find -name`.
+
