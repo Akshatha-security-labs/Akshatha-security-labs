@@ -787,7 +787,225 @@ The `-type d` option searches for directories only.
 
 ---
 
-## 13. Commands Practised
+## 13. Inspecting File Metadata with `stat`
+
+The `stat` command displays detailed information about a file, including its size, permissions, ownership, inode and timestamps.
+
+### Command
+
+```bash
+stat suspicious.txt
+```
+
+### Information Displayed
+
+| Field | Description |
+|---|---|
+| Size | File size in bytes |
+| Inode | Filesystem identifier for the file |
+| Links | Number of hard links |
+| Uid | User ID of the owner |
+| Gid | Group ID associated with the file |
+| Access | Last access time |
+| Modify | Last content modification time |
+| Change | Last metadata change time |
+| Birth | File creation time, when supported by the filesystem |
+
+### Practical Exercise
+
+Created a test file:
+
+```bash
+touch suspicious.txt
+stat suspicious.txt
+```
+
+Initially, the file size was 0 bytes.
+
+Added content:
+
+```bash
+echo "This is a test file for SOC investigation" > suspicious.txt
+```
+
+Checked the metadata again:
+
+```bash
+stat suspicious.txt
+```
+
+Observed:
+
+- File size increased from 0 to 42 bytes.
+- The inode remained unchanged.
+- The Modify (mtime) and Change (ctime) timestamps updated.
+- Birth time remained unchanged.
+
+### SOC Analyst Relevance
+
+`stat` helps investigate file ownership, permissions, size and timestamps. These details can support investigations of suspicious file modifications.
+
+**Note:** File timestamps can be manipulated and should be correlated with other evidence.
+
+#### Practical Evidence – File Metadata
+
+![File Metadata and Ownership](screenshots/03-files-and-directory-basics/09-stat-chown-file-metadata.png)
+
+---
+
+## 14. Changing File Ownership with `chown`
+
+The `chown` command changes the owner and/or group associated with a file. Administrative privileges are generally required to change ownership.
+
+### Changing the Owner
+
+```bash
+sudo chown root suspicious.txt
+```
+
+This changed the file owner from `kali` to `root`, while the group remained `kali`.
+
+### Changing Owner and Group
+
+```bash
+sudo chown kali:adm suspicious.txt
+```
+
+This changed:
+
+- Owner: `kali`
+- Group: `adm`
+
+### Restoring Original Ownership
+
+```bash
+sudo chown kali:kali suspicious.txt
+```
+
+Verified the changes:
+
+```bash
+ls -l suspicious.txt
+stat suspicious.txt
+```
+
+The original ownership was restored to `kali:kali`.
+
+The Change (ctime) timestamp updated when ownership metadata changed.
+
+### SOC Analyst Relevance
+
+Unexpected file ownership or group changes may indicate unauthorised activity. Analysts can inspect ownership and correlate changes with authentication and audit logs.
+
+---
+
+## 15. Executing Bash Scripts and File Permissions
+
+A Bash script can be executed in different ways depending on its permissions and how it is invoked.
+
+### Creating a Test Script
+
+Created a file using nano:
+
+```bash
+nano test.sh
+```
+
+Script content:
+
+```bash
+#!/bin/bash
+echo "My first executable Bash script"
+```
+
+### Checking Initial Permissions
+
+```bash
+ls -l test.sh
+```
+
+Initial output:
+
+```text
+-rw-rw-r-- 1 kali kali 51 test.sh
+```
+
+The file did not have execute permission.
+
+Attempting direct execution:
+
+```bash
+./test.sh
+```
+
+Result:
+
+```text
+zsh: permission denied: ./test.sh
+```
+
+### Adding Execute Permission
+
+```bash
+chmod +x test.sh
+```
+
+Verified:
+
+```bash
+ls -l test.sh
+```
+
+Output:
+
+```text
+-rwxrwxr-x 1 kali kali 51 test.sh
+```
+
+The script executed successfully:
+
+```bash
+./test.sh
+```
+
+Output:
+
+```text
+My first executable Bash script
+```
+
+### Removing Execute Permission
+
+```bash
+chmod -x test.sh
+```
+
+After removing execute permission:
+
+- `bash test.sh` still executed because the file was readable.
+- `./test.sh` failed because execute permission had been removed.
+
+### Understanding the Difference
+
+| Command | Requirement / Purpose |
+|---|---|
+| `./test.sh` | Executes the script directly; execute permission is required |
+| `bash test.sh` | Runs the script through Bash; the file must be readable |
+| `chmod +x test.sh` | Adds execute permission for owner, group and others |
+| `chmod -x test.sh` | Removes execute permission for owner, group and others |
+| `chmod u+x test.sh` | Adds execute permission for the owner only |
+
+### SOC Analyst Relevance
+
+When investigating suspicious scripts, analysts should examine file permissions, ownership, contents and execution context. Unexpected executable permissions may deserve further investigation.
+
+#### Practical Evidence – Bash Script Permissions
+
+![Bash Script Permissions](screenshots/03-files-and-directory-basics/10-chmod-executable-script.png)
+
+---
+
+## 16. Commands Practised
 
 | Command | Purpose |
 |---|---|
@@ -817,10 +1035,16 @@ The `-type d` option searches for directories only.
 | `find -type f` | Find regular files |
 | `find -type d` | Find directories |
 | `find -name` | Find files by name or pattern |
+| `stat` | Display detailed file metadata |
+| `chown` | Change file owner and/or group |
+| `sudo chown` | Change ownership with administrative privileges |
+| `chmod +x` | Add execute permission |
+| `chmod -x` | Remove execute permission |
+| `bash script.sh` | Execute a readable script through Bash |
 
 ---
 
-## 14. SOC Analyst Relevance
+## 17. SOC Analyst Relevance
 
 These commands provide foundational skills for:
 
@@ -835,6 +1059,9 @@ These commands provide foundational skills for:
 - Locating files and directories during an investigation.
 - Creating investigation notes.
 - Reviewing shell command history.
+- Inspecting file metadata and timestamps using `stat`.
+- Checking file ownership and group changes using `chown`.
+- Reviewing executable permissions and basic script execution behaviour.
 
 Understanding Linux permissions is useful when investigating access-related security issues and checking whether files have appropriate permissions.
 
@@ -842,11 +1069,13 @@ File identification and search commands can help an analyst locate relevant file
 
 Copying and moving files are useful when organising investigation evidence. Analysts should take care not to alter or delete original evidence.
 
+The `stat` and `chown` commands help analysts inspect file metadata and ownership. Script permission checks can help identify files that have been made executable unexpectedly.
+
 Shell history can provide useful investigative clues, but it is not a complete or tamper-proof audit log.
 
 ---
 
-## 15. Learning Progress
+## 18. Learning Progress
 
 Completed practical exercises:
 
@@ -876,4 +1105,10 @@ Completed practical exercises:
 - Finding regular files using `find -type f`.
 - Finding directories using `find -type d`.
 - Searching for files by name using `find -name`.
-
+- Inspecting file metadata using `stat`.
+- Checking file size, inode, ownership and timestamps.
+- Changing file ownership and group using `chown`.
+- Restoring original file ownership after the exercise.
+- Creating and inspecting a basic Bash script.
+- Adding and removing execute permissions using `chmod`.
+- Comparing direct script execution (`./test.sh`) with execution through Bash (`bash test.sh`).
