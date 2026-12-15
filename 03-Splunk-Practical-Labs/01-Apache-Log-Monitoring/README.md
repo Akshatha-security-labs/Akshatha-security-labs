@@ -1,56 +1,51 @@
-# Automated HTTP Request Generation and Apache Log Monitoring with Splunk
+# Apache Log Monitoring and Attack Detection Using Splunk
 
 ## 1. Objective
 
-Generate automated HTTP requests from Kali Linux, capture the requests in Apache access logs on Ubuntu, and monitor and investigate the events using Splunk Enterprise.
+The objective of this practical lab is to generate HTTP traffic from Kali Linux, monitor Apache access logs on an Ubuntu web server, and investigate the generated activity using Splunk Enterprise.
 
-This practical exercise demonstrates HTTP request automation, web server log monitoring, basic SPL searches, and Splunk dashboard creation.
+Two activities are performed:
+
+- Automated HTTP requests using a Bash script with an XSS test payload.
+- Directory brute-force testing using DIRB.
+
+The Apache access logs are collected and monitored in Splunk to observe HTTP requests, investigate suspicious activity, and identify source IP addresses.
 
 ## 2. Lab Environment
 
 | Component | Configuration |
 |---|---|
-| Testing VM | Kali Linux |
-| Kali IP | 192.168.56.10 |
-| Web Server / SIEM VM | Ubuntu |
-| Ubuntu IP | 192.168.56.30 |
+| Host OS | Windows 11 |
+| Virtualisation | Oracle VirtualBox |
+| Attacker / Testing VM | Kali Linux |
+| Web Server VM | Ubuntu Linux |
 | Web Server | Apache 2.4.58 |
 | SIEM | Splunk Enterprise 10.6.1 |
-| Log File | /var/log/apache2/access.log |
-| Splunk Index | mylogs |
+| Log File | `/var/log/apache2/access.log` |
+| Splunk Index | `mylogs` |
+| Sourcetype | `access-too_small` |
+| Kali IP | `192.168.56.10` |
+| Ubuntu IP | `192.168.56.30` |
 
 ## 3. Lab Architecture
 
-```text
-Kali Linux
-192.168.56.10
-     |
-     | HTTP Requests (curl)
-     |
-     v
-Ubuntu Apache Web Server
-192.168.56.30
-     |
-     v
-Apache Access Log
-/var/log/apache2/access.log
-     |
-     v
-Splunk Enterprise
-     |
-     v
-Splunk Dashboard
-```
+Kali Linux generates HTTP requests targeting the Apache web server running on Ubuntu.
 
-## 4. Creating the Bash Script in Kali Linux
+Apache records incoming requests in its access log. Splunk monitors this log file and makes the events available for searching, investigation, and dashboard visualisation.
 
-### Step 1: Create the script
+**Traffic flow:**
 
-```bash
-nano xss-test.sh
-```
+Kali Linux → Ubuntu Apache Web Server → Apache Access Logs → Splunk Enterprise
 
-### Step 2: Add the following code
+## 4. Activity 1 – Automated HTTP Requests Using Bash (XSS Test)
+
+### Objective
+
+Generate multiple HTTP GET requests containing a URL-encoded XSS test payload and observe how the requests appear in Apache access logs.
+
+### Bash Script
+
+The following script was created in Kali Linux:
 
 ```bash
 #!/bin/bash
@@ -70,124 +65,176 @@ done
 echo "All 10 requests completed."
 ```
 
-### Step 3: Make the script executable
+### Execution
+
+The script was saved as `xss-test.sh`.
 
 ```bash
 chmod +x xss-test.sh
-```
-
-### Step 4: Execute the script
-
-```bash
 ./xss-test.sh
 ```
 
-The script sends 10 HTTP GET requests to the Ubuntu Apache server.
+The script sends ten HTTP GET requests to the Ubuntu Apache server, using the custom User-Agent:
 
-A custom User-Agent (`Kali-Bash-XSS-Lab`) is used to distinguish automated requests from normal browser traffic.
+`Kali-Bash-XSS-Lab`
 
-## 5. Verifying Apache Access Logs
+### Log Observation
 
-On Ubuntu, monitor incoming requests using:
+The requests were recorded in the Apache access log.
 
-```bash
-sudo tail -f /var/log/apache2/access.log
-```
-
-Example log entry:
+Example event:
 
 ```text
-192.168.56.10 - - [15/Dec/2026:12:35:38 +0100]
-"GET /%3Cscript%3Ealert%28%221%22%29%3B%3C%2Fscript%3E HTTP/1.1"
-404 436 "-" "Kali-Bash-XSS-Lab"
+192.168.56.10 - - [15/Dec/2026:12:35:38 +0100] "GET /%3Cscript%3Ealert%28%221%22%29%3B%3C%2Fscript%3E HTTP/1.1" 404 436 "-" "Kali-Bash-XSS-Lab"
 ```
 
-### Understanding the log entry
+**Observation:**
 
-| Field | Description |
+- Source IP: `192.168.56.10`
+- HTTP method: `GET`
+- HTTP status: `404`
+- User-Agent: `Kali-Bash-XSS-Lab`
+- The URL-encoded test payload was recorded in the request path.
+
+The HTTP 404 response indicates that the requested resource was not found. The presence of the test payload in the log does not demonstrate successful XSS exploitation.
+
+### Screenshot Evidence – Bash XSS Test
+
+![Kali Linux Bash XSS Test](screenshots/01-kali-bash-script.png)
+
+## 5. Activity 2 – Directory Brute-Force Testing Using DIRB
+
+### Objective
+
+Perform directory brute-force testing against the Ubuntu Apache web server using DIRB from Kali Linux to discover accessible and restricted web paths.
+
+### Execution
+
+DIRB was used in Kali Linux with its default wordlist.
+
+```bash
+dirb http://192.168.56.30
+```
+
+**Default wordlist:**
+
+`/usr/share/dirb/wordlists/common.txt`
+
+### Scan Results
+
+The scan generated 4,612 requests and identified two paths:
+
+| Discovered path | HTTP status |
 |---|---|
-| 192.168.56.10 | Source IP (Kali) |
-| GET | HTTP request method |
-| URL path | Encoded XSS test payload |
-| HTTP/1.1 | HTTP protocol |
-| 404 | HTTP response status |
-| 436 | Response size |
-| Kali-Bash-XSS-Lab | Custom User-Agent |
+| `/index.html` | 200 |
+| `/server-status` | 403 |
 
-**Observation:** Apache successfully received and recorded the requests. The HTTP 404 response indicates that the requested URL path was not found.
+**HTTP response interpretation:**
+
+- **HTTP 200:** The requested resource was accessible.
+- **HTTP 403:** Access to the requested resource was forbidden.
+
+### Log Observation
+
+The directory brute-force requests were recorded in the Apache access log.
+
+These requests can be monitored and investigated in Splunk to observe requested paths, source IP addresses, timestamps, and HTTP response status codes.
+
+### Screenshot Evidence – DIRB Scan
+
+![DIRB Directory Brute-Force Scan](screenshots/03-dirb-scan.png)
 
 ## 6. Configuring Apache Log Monitoring in Splunk
 
-The Apache access log was configured as a monitored input in Splunk.
+### Objective
 
-The following search was used to retrieve Apache events:
+Collect Apache access logs in Splunk Enterprise for monitoring and investigation.
 
-```spl
-index=* source="/var/log/apache2/access.log"
+### Log Source
+
+```text
+/var/log/apache2/access.log
 ```
 
-The events appeared in Splunk with the following fields:
+### Splunk Configuration
 
-- Host: ubuntu
-- Source: /var/log/apache2/access.log
-- Sourcetype: access-too_small
-- Index: mylogs
+The Apache access log was added as a monitored data source in Splunk.
 
-## 7. Investigating Automated Requests
+The events were collected in the following index:
 
-### Search 1: Identify Bash-generated requests
+`mylogs`
+
+The events included information such as:
+
+- Client IP address
+- HTTP request method
+- Requested URL/path
+- HTTP response status code
+- User-Agent
+- Event timestamp
+
+### Verification Search
+
+```spl
+index=mylogs source="/var/log/apache2/access.log"
+```
+
+This search retrieves Apache access log events collected by Splunk.
+
+## 7. Investigating XSS Test Requests in Splunk
+
+### Objective
+
+Identify requests generated by the Bash-based XSS test script.
+
+### Splunk Search
 
 ```spl
 index=mylogs "Kali-Bash-XSS-Lab"
 ```
 
-This search identifies events containing the custom User-Agent.
-
-### Search 2: Identify unsuccessful HTTP requests
+To investigate the HTTP 404 responses:
 
 ```spl
 index=mylogs "Kali-Bash-XSS-Lab" "404"
 ```
 
-This search identifies automated requests that received HTTP 404 responses.
+The custom User-Agent helps distinguish the Bash-generated test requests from other HTTP traffic.
 
-### Search 3: Identify browser-generated requests
+## 8. Creating Splunk Dashboards
 
-```spl
-index=mylogs Firefox
-```
+Two dashboards were used to monitor and investigate the HTTP activities generated during this lab.
 
-This helps distinguish browser traffic from automated test requests.
+### 8.1 Dashboard 1 – Akshatha's Dashboard
 
-## 8. Creating a Splunk Dashboard
+This dashboard provides visibility into overall Apache activity and the source IP addresses associated with the Bash-based XSS test requests.
 
-A dashboard named **Akshatha's Dashboard** was created in Splunk Enterprise.
+It contains two panels.
 
-The dashboard contains two panels.
+#### Panel 1 – Real-time Apache Logs
 
-### Panel 1: Real-time Apache Logs
+**Purpose:** Monitor incoming HTTP requests recorded by the Apache web server.
 
-**Purpose:** Monitor incoming Apache HTTP requests.
-
-SPL query:
+**Splunk Search:**
 
 ```spl
 index=* source="/var/log/apache2/access.log"
 ```
 
-This panel displays Apache access events, including:
+This panel displays Apache access log events, including requests generated by both the Bash-based XSS test and DIRB directory brute-force testing.
 
-- Event timestamp
-- Source IP address
-- HTTP request
-- HTTP response status
-- User-Agent
+It provides visibility into:
 
-### Panel 2: XSS Attacker IPs (Bash)
+- Client IP addresses
+- Requested paths
+- HTTP response status codes
+- Request timestamps
 
-**Purpose:** Identify the source IP addresses associated with automated XSS test requests.
+#### Panel 2 – XSS Attacker IPs (Bash)
 
-SPL query:
+**Purpose:** Identify and count the source IP addresses generating requests through the Bash-based XSS test script.
+
+**Splunk Search:**
 
 ```spl
 index=* source="/var/log/apache2/access.log" "Kali-Bash-XSS-Lab"
@@ -195,35 +242,51 @@ index=* source="/var/log/apache2/access.log" "Kali-Bash-XSS-Lab"
 | stats count by ClientIP
 ```
 
-Explanation:
+**Search explanation:**
 
 - `index=*` searches across all indexes.
-- `source=` selects the Apache access log.
-- `"Kali-Bash-XSS-Lab"` filters for automated test requests.
-- `table ClientIP` displays the client IP field.
-- `stats count by ClientIP` counts the events for each client IP.
+- `source="/var/log/apache2/access.log"` selects Apache access log events.
+- `"Kali-Bash-XSS-Lab"` filters requests containing the custom User-Agent.
+- `table ClientIP` displays the client IP address.
+- `stats count by ClientIP` counts the matching requests for each IP.
 
-**Observed result:** The dashboard identified `192.168.56.10` as the source IP of the automated requests.
+**Observation:**
+
+The dashboard identifies `192.168.56.10` as the source IP of the Bash-generated test requests.
+
+This panel identifies the source of the test traffic; it does not establish that an actual attack was successful.
+
+#### Screenshot Evidence – XSS Monitoring Dashboard
+
+![Splunk XSS Monitoring Dashboard](screenshots/02-splunk-dashboard-xss.png)
+
+### 8.2 Dashboard 2 – DIRB Directory Brute-Force Monitoring
+
+A separate Splunk dashboard was created to present the monitoring results associated with the DIRB directory brute-force activity.
+
+The dashboard provides a focused view of the DIRB scan activity collected from the Apache access log.
+
+#### Screenshot Evidence – DIRB Monitoring Dashboard
+
+![Splunk DIRB Monitoring Dashboard](screenshots/04-splunk-dashboard-dirb.png)
 
 ## 9. Key Learnings
 
-1. Created and executed a Bash automation script.
-2. Generated HTTP GET requests using curl.
-3. Used a custom User-Agent to identify automated traffic.
-4. Monitored Apache access logs on Ubuntu.
-5. Verified Apache log ingestion in Splunk.
-6. Used basic SPL search commands.
-7. Identified source IP addresses using `ClientIP`.
-8. Counted events by source IP using `stats`.
-9. Created a Splunk dashboard with multiple panels.
-10. Investigated HTTP 404 responses.
+- Generated HTTP traffic from Kali Linux using Bash and DIRB.
+- Understood how Apache records incoming HTTP requests.
+- Monitored Apache access logs using Splunk Enterprise.
+- Investigated HTTP requests using Splunk Search Processing Language (SPL).
+- Identified source IP addresses using extracted event fields.
+- Used custom User-Agent values to distinguish specific test traffic.
+- Observed HTTP response codes during web server testing.
+- Created Splunk dashboards for Apache log monitoring and security investigation.
 
 ## 10. Conclusion
 
-Successfully generated automated HTTP requests from Kali Linux and monitored the resulting Apache access logs using Splunk Enterprise.
+This lab demonstrated a basic security monitoring workflow using Kali Linux, an Ubuntu Apache web server, and Splunk Enterprise.
 
-Created a Splunk dashboard to monitor Apache activity and identify source IP addresses associated with automated test requests.
+HTTP requests generated through Bash-based XSS testing and DIRB directory brute-force testing were recorded in Apache access logs and made available for investigation in Splunk.
 
-This practical exercise demonstrates the workflow from HTTP request generation to log collection, investigation, and dashboard visualization.
+The dashboards provide visibility into overall Apache activity and separate monitoring views for the XSS test traffic and DIRB scan activity.
 
-**Security note:** The XSS payload was used as a test string. Its appearance in Apache logs does not establish that an XSS vulnerability exists or that JavaScript was executed.
+This practical exercise helped develop an understanding of web server log monitoring, event investigation, source IP identification, and basic SIEM dashboard creation.
