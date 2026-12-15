@@ -239,7 +239,71 @@ This groups duplicate IP addresses, counts their occurrences and ranks them from
 
 Combining commands helps create efficient investigation workflows.
 
-## 8. SOC Analyst Relevance
+## 8. Truncating Files with `truncate`
+
+The `truncate` command changes the size of a file. It can reduce a file to a specified size or empty it completely.
+
+### 8.1 Checking the original file size
+
+The practical exercise used an existing Bash script named `test.sh`.
+
+```bash
+ls -l test.sh
+wc -c test.sh
+```
+
+**Observed result:**
+
+```text
+51 test.sh
+```
+
+The file initially contained 51 bytes.
+
+### 8.2 Emptying the file
+
+The `-s` option specifies the new file size.
+
+```bash
+truncate -s 0 test.sh
+```
+
+Setting the size to `0` removes the file contents while keeping the file itself.
+
+### 8.3 Verifying the result
+
+The file size was checked again using:
+
+```bash
+wc -c test.sh
+ls -l test.sh
+```
+
+**Observed result:**
+
+```text
+0 test.sh
+```
+
+The `ls -l` output also showed that `test.sh` still existed with a size of 0 bytes.
+
+### Understanding the command
+
+| Command | Purpose |
+|---|---|
+| `truncate -s 0 test.sh` | Empties the file |
+| `wc -c test.sh` | Counts the file size in bytes |
+| `ls -l test.sh` | Displays file details, including size |
+
+### SOC Analyst Relevance
+
+- Understand how file contents can be removed without deleting the file.
+- Recognise commands that modify files during system investigation.
+- Be aware that truncating log files can destroy potentially important investigation evidence.
+
+**Important:** Never truncate or modify original system logs during an investigation. Preserve evidence and work with copies when performing analysis.
+
+## 9. SOC Analyst Relevance
 
 These commands are useful during initial log investigations.
 
@@ -251,10 +315,11 @@ Examples:
 - Rank source IP addresses by frequency using `sort -rn`.
 - Organise extracted log entries for easier analysis.
 - Combine commands using pipes to reduce manual analysis.
+- Understand how file truncation can affect log and evidence preservation.
 
 **Important:** A frequently appearing IP address is not automatically malicious. Further investigation and contextual validation are required.
 
-## 9. Commands Practised
+## 10. Commands Practised
 
 - `sort`
 - `sort -r`
@@ -266,15 +331,20 @@ Examples:
 - `wc -w`
 - `wc -c`
 - `grep`
+- `truncate`
 - Pipes (`|`)
 
-## 10. Screenshot Evidence
+## 11. Screenshot Evidence
 
 ### IP Frequency Analysis
 
 ![IP Frequency Analysis](https://raw.githubusercontent.com/Akshatha-security-labs/Akshatha-security-labs/main/02-Linux-Fundamentals/screenshots/07-text-processing/01-sort-uniq-ip-frequency-analysis.png)
 
-## 11. Learning Progress
+### File Truncation
+
+![File Truncation](https://raw.githubusercontent.com/Akshatha-security-labs/Akshatha-security-labs/main/02-Linux-Fundamentals/screenshots/07-text-processing/02-truncate-file-size.png)
+
+## 12. Learning Progress
 
 - [x] Alphabetical and reverse sorting
 - [x] Numerical sorting
@@ -284,3 +354,4 @@ Examples:
 - [x] Ranking IP addresses by frequency
 - [x] Combining commands using pipes
 - [x] Applying text-processing commands to SOC-style investigations
+- [x] Truncating a file and verifying its size
