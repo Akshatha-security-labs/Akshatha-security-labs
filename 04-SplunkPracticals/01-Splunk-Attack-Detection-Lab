@@ -270,4 +270,44 @@ index=* source="/var/log/auth.log" "Failed password"
 
 ### Dashboard 2 – Screenshot
 
-![Splunk Dashboard 2 – Brute
+![Splunk Dashboard 2 – Brute-Force Monitoring](screenshots/05-splunk-dashboard-2.png)
+
+---
+
+## 8. Attack Execution Screenshots
+
+### 8.1 DIRB Attack – Kali Linux
+
+![DIRB Attack Execution](screenshots/01-kali-dirb-scan.png)
+
+### 8.2 XSS Test – Browser
+
+![XSS Test in Browser](screenshots/02-xss-test-browser.png)
+
+### 8.3 Hydra SSH Password Testing – Kali Linux
+
+![Hydra SSH Attack Execution](screenshots/04-kali-hydra-test.png)
+
+---
+
+## 9. Key Learnings
+
+Through this practical lab, I gained hands-on experience in:
+
+- Monitoring Apache access logs using Splunk.
+- Identifying suspicious HTTP GET requests.
+- Understanding HTTP 404 responses during directory discovery.
+- Detecting suspicious URL-encoded XSS request patterns.
+- Monitoring failed SSH authentication attempts.
+- Identifying source IP addresses associated with suspicious activities.
+- Writing SPL queries using search, table and stats commands.
+- Creating separate dashboards for different security monitoring use cases.
+- Understanding how SIEM tools support security monitoring and investigation.
+
+## 10. Conclusion
+
+This lab demonstrates how Splunk Enterprise can be used to monitor web server activity and authentication events.
+
+By simulating DIRB, XSS and SSH password-guessing activity in an isolated lab environment, I was able to generate security-related events, analyse the corresponding logs, identify suspicious source IP addresses and build two monitoring dashboards.
+
+The practical exercise provided hands-on experience with log analysis, SPL searches, dashboard creation and basic SOC investigation workflows.
