@@ -9,9 +9,9 @@ Two threat intelligence platforms are integrated:
 1. VirusTotal
 2. AbuseIPDB
 
-The integration allows a SOC analyst to select an IP address (`clientip`) from a Splunk event and directly open its reputation lookup page on either platform.
+The integration allows a SOC analyst to select an IP address (`clientip`) from a Splunk event and directly open its IP reputation lookup page on either platform.
 
-This reduces manual investigation steps and makes threat intelligence lookup more convenient during security event analysis.
+This reduces manual investigation steps and improves the efficiency of threat intelligence lookups during security investigations.
 
 ## 2. Lab Environment
 
@@ -19,7 +19,7 @@ This reduces manual investigation steps and makes threat intelligence lookup mor
 |---|---|
 | SIEM | Splunk Enterprise 10.6.1 |
 | Operating System | Ubuntu Linux |
-| Attacker / Testing Machine | Kali Linux |
+| Testing Machine | Kali Linux |
 | Threat Intelligence Platform 1 | VirusTotal |
 | Threat Intelligence Platform 2 | AbuseIPDB |
 | Workflow Action Type | Link |
@@ -28,7 +28,7 @@ This reduces manual investigation steps and makes threat intelligence lookup mor
 
 ## 3. Integration Architecture
 
-The integration uses Splunk custom workflow actions to connect security events with external threat intelligence platforms.
+The integration uses custom Splunk workflow actions to connect security events with external threat intelligence platforms.
 
 ### Workflow Overview
 
@@ -43,23 +43,25 @@ The integration uses Splunk custom workflow actions to connect security events w
 ### Workflow Diagram
 
 ```text
-             Splunk Enterprise
-                    |
-                    v
-             Select an Event
-                    |
-                    v
-              Event Actions
-                    |
-             +------+------+
-             |             |
-             v             v
-         VirusTotal     AbuseIPDB
-             |             |
-             v             v
-        IP Reputation  IP Reputation
-          Results        Results
+              Splunk Enterprise
+                     |
+                     v
+              Select an Event
+                     |
+                     v
+               Event Actions
+                     |
+              +------+------+
+              |             |
+              v             v
+          VirusTotal     AbuseIPDB
+              |             |
+              v             v
+         IP Reputation  IP Reputation
+           Results        Results
 ```
+
+---
 
 ## 4. VirusTotal Integration
 
@@ -93,7 +95,7 @@ Configure the following settings:
 - **Name:** Identifies the custom workflow action within Splunk.
 - **Label:** Displays the VirusTotal action with the selected IP address.
 - **Field:** Restricts the action to events containing `clientip`.
-- **Action type:** Link creates a clickable external URL.
+- **Action type:** Creates a clickable external link.
 - **URI:** Uses the dynamic `$clientip$` token to pass the selected IP address.
 - **Open link in:** Opens the lookup in a new browser window.
 
@@ -107,7 +109,13 @@ The `$clientip$` token is dynamically replaced with the IP address from the sele
 
 ### VirusTotal Workflow Configuration
 
-![VirusTotal Workflow Configuration](screenshots/Virustotal_Workflow_actions_automated.webp)
+![VirusTotal Workflow Configuration](screenshots/01-virustotal-workflow-configuration.png)
+
+### VirusTotal IP Reputation Results
+
+![VirusTotal IP Reputation](screenshots/02-virustotal-ip-reputation.png)
+
+---
 
 ## 5. AbuseIPDB Integration
 
@@ -141,7 +149,7 @@ Configure the following settings:
 - **Name:** Identifies the AbuseIPDB workflow action.
 - **Label:** Displays the AbuseIPDB action with the selected IP address.
 - **Field:** Restricts the action to events containing `clientip`.
-- **Action type:** Link creates a clickable external URL.
+- **Action type:** Creates a clickable external link.
 - **URI:** Dynamically passes the selected IP address to AbuseIPDB.
 - **Open link in:** Opens the lookup in a new browser window.
 
@@ -155,7 +163,13 @@ The `$clientip$` token is dynamically replaced with the IP address from the sele
 
 ### AbuseIPDB Workflow Configuration
 
-![AbuseIPDB Workflow Configuration](screenshots/abuseipdb_Workflow_actions_automated.webp)
+![AbuseIPDB Workflow Configuration](screenshots/03-abuseipdb-workflow-configuration.png)
+
+### AbuseIPDB IP Reputation Results
+
+![AbuseIPDB IP Reputation](screenshots/04-abuseipdb-ip-reputation.png)
+
+---
 
 ## 6. Testing the Workflow Actions in Splunk
 
@@ -166,7 +180,7 @@ Execute a Splunk search that returns events containing the `clientip` field.
 Example:
 
 ```spl
-index=* 
+index=*
 ```
 
 Select an event from the search results.
@@ -182,13 +196,19 @@ Splunk dynamically passes the selected event's `clientip` value to the correspon
 
 ### Both Threat Intelligence Actions in Splunk
 
-![VirusTotal and AbuseIPDB Event Actions](screenshots/both_eventactions.webp)
+![Splunk Event Actions – VirusTotal and AbuseIPDB](screenshots/05-splunk-event-actions.png)
 
-## 7. AbuseIPDB Investigation Results
+---
 
-After selecting the AbuseIPDB workflow action, the browser opens the corresponding IP reputation page.
+## 7. Threat Intelligence Investigation Results
 
-### Observed Results
+### 7.1 VirusTotal
+
+VirusTotal provides IP reputation information using multiple security vendors and threat intelligence sources.
+
+The analyst can review available vendor detections and other IP-related intelligence.
+
+### 7.2 AbuseIPDB
 
 The displayed AbuseIPDB results included:
 
@@ -206,13 +226,19 @@ The displayed IP address had an Abuse Confidence Score of 0%.
 
 AbuseIPDB indicated that the IP address had not been reported in its database.
 
-The results also showed its hosting-related usage type.
+A 0% abuse confidence score does not guarantee that an IP address is harmless. It reflects the information available in AbuseIPDB at the time of the lookup.
 
-A 0% abuse confidence score does not guarantee that an IP address is harmless. It only reflects the information available in AbuseIPDB at the time of the lookup.
+### 7.3 Investigation Considerations
 
-### AbuseIPDB IP Reputation Results
+When investigating suspicious IP addresses:
 
-![AbuseIPDB IP Reputation Results](screenshots/abuseipdb_website.webp)
+- Review results from multiple threat intelligence sources.
+- Compare vendor detections and abuse confidence scores.
+- Consider the IP address's historical activity.
+- Correlate external intelligence with internal security logs.
+- Do not classify an IP address as safe or malicious based on a single result.
+
+---
 
 ## 8. VirusTotal and AbuseIPDB – Comparison
 
@@ -229,6 +255,8 @@ Both platforms provide complementary information that can support an analyst dur
 
 Their results should be treated as intelligence sources rather than definitive proof that an IP address is malicious or safe.
 
+---
+
 ## 9. Key Learnings
 
 Through this practical lab, I gained hands-on experience in:
@@ -242,6 +270,8 @@ Through this practical lab, I gained hands-on experience in:
 - Accessing external threat intelligence directly from Splunk events.
 - Comparing IP reputation information from multiple sources.
 - Improving the efficiency of SOC investigation workflows.
+
+---
 
 ## 10. Conclusion
 
