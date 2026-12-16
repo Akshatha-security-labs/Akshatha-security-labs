@@ -1,0 +1,255 @@
+# Splunk Practical Lab – Web Attack and Brute-Force Monitoring
+
+## 1. Objective
+
+The objective of this lab is to use Splunk to monitor and investigate suspicious activities against an Ubuntu web server.
+
+Three attack scenarios are simulated in an isolated VirtualBox lab:
+
+1. Directory brute-force attack using DIRB.
+2. Cross-Site Scripting (XSS) test using an encoded script payload.
+3. SSH password-cracking simulation using Hydra.
+
+Splunk is used to collect and analyse Apache access logs and SSH authentication logs, identify suspicious source IP addresses, and create monitoring dashboards.
+
+## 2. Lab Environment
+
+| Component | Configuration |
+|---|---|
+| Host OS | Windows 11 |
+| Virtualisation | Oracle VirtualBox |
+| Attacker machine | Kali Linux |
+| Target machine | Ubuntu Linux |
+| Web server | Apache2 |
+| SIEM | Splunk |
+| Apache log | `/var/log/apache2/access.log` |
+| Authentication log | `/var/log/auth.log` |
+
+### Lab IP Configuration
+
+| Machine | IP Address | Role |
+|---|---|---|
+| Kali Linux | `KaliIP` | Attacker machine / Source IP |
+| Ubuntu Linux | `UbuntuIP` | Target machine / Web server |
+
+**Note:** `KaliIP` and `UbuntuIP` are placeholders. Replace them with the actual IP addresses assigned to your virtual machines.
+
+## 3. Lab Architecture
+
+- Kali Linux is used to generate simulated attack traffic.
+- Ubuntu Linux hosts the Apache web server and SSH service.
+- Apache records incoming HTTP requests in its access log.
+- SSH authentication failures are recorded in the authentication log.
+- Splunk collects and indexes these logs for investigation and dashboard monitoring.
+
+## 4. Attack Scenario 1 – Directory Brute-Force Attack (DIRB)
+
+### Objective
+
+Identify automated directory and file discovery attempts against the Apache web server.
+
+### Attack Execution
+
+On Kali Linux, execute:
+
+```bash
+dirb http://UbuntuIP
+```
+
+DIRB sends multiple HTTP requests to discover directories and files on the target web server.
+
+Requests for unavailable resources generate HTTP 404 responses.
+
+### Splunk Investigation
+
+**Log source:**
+
+`/var/log/apache2/access.log`
+
+**SPL Query – Directory Brute-Force Attackers IPs**
+
+```spl
+index=* source="/var/log/apache2/access.log" "404" AND "GET"
+| table clientip
+| stats count by clientip
+```
+
+### Investigation
+
+The query identifies client IP addresses generating GET requests associated with HTTP 404 responses.
+
+The count helps identify IP addresses generating repeated requests.
+
+Expected lab attacker source IP: `KaliIP`.
+
+## 5. Attack Scenario 2 – Cross-Site Scripting (XSS)
+
+### Objective
+
+Identify suspicious HTTP requests containing an encoded JavaScript payload.
+
+### Attack Execution
+
+The Ubuntu Apache web server is accessed using a browser.
+
+The following URL-encoded XSS test payload is requested:
+
+```text
+http://UbuntuIP/%3Cscript%3Ealert(%221%22);%3C/script%3E
+```
+
+The encoded characters represent HTML script tags.
+
+Each time the URL is refreshed, another HTTP request is generated and recorded in the Apache access log.
+
+### Splunk Investigation
+
+**Log source:**
+
+`/var/log/apache2/access.log`
+
+**SPL Query – XSS Attackers IP**
+
+```spl
+index=* source="/var/log/apache2/access.log" "script" AND "%3C" AND "%3E"
+| table clientip
+| stats count by clientip
+```
+
+### Investigation
+
+The query searches Apache access logs for requests containing script-related text and URL-encoded angle brackets.
+
+The results identify client IP addresses associated with these suspicious requests.
+
+Expected lab attacker source IP: `KaliIP`.
+
+This is a basic pattern-based detection and does not establish that an XSS vulnerability was successfully exploited.
+
+## 6. Attack Scenario 3 – SSH Password Cracking Using Hydra
+
+### Objective
+
+Monitor repeated failed SSH authentication attempts and identify suspicious source IP addresses.
+
+### Step 1 – Start SSH Service
+
+On Ubuntu Linux:
+
+```bash
+sudo service ssh start
+```
+
+### Step 2 – Execute Password Testing
+
+On Kali Linux, using the lab username and password lists:
+
+```bash
+sudo hydra -L usernames.txt -P passwords.txt ssh://UbuntuIP
+```
+
+This generates SSH authentication attempts against the Ubuntu lab machine.
+
+### Step 3 – Splunk Investigation
+
+**Log source:**
+
+`/var/log/auth.log`
+
+**SPL Query – Failed SSH Authentication Attempts**
+
+```spl
+index=* source="/var/log/auth.log" "Failed password"
+```
+
+### Investigation
+
+The query identifies failed SSH authentication events.
+
+The events contain information such as:
+
+- Attempted username.
+- Source IP address (`KaliIP`).
+- SSH process information.
+- Timestamp of the authentication failure.
+
+These events can help identify repeated authentication attempts and potential password-guessing activity.
+
+## 7. Splunk Dashboards
+
+Two separate dashboards are used to monitor the simulated attack scenarios.
+
+### Dashboard 1 – Web Attack Monitoring
+
+**Dashboard name:** Akshatha Dashboard
+
+**Panel 1 – XSS Attackers IP**
+
+- Visualisation: Pie chart.
+- Purpose: Display source IP addresses associated with suspicious XSS requests.
+- Expected lab attacker: `KaliIP`.
+- SPL query: XSS attacker IP query from Section 5.
+
+**Panel 2 – Real-Time Apache Logs**
+
+- Visualisation: Events table.
+- Purpose: Monitor incoming Apache HTTP requests in real time.
+- SPL query:
+
+```spl
+index=* source="/var/log/apache2/access.log"
+```
+
+This panel displays incoming HTTP requests generated during DIRB and XSS testing.
+
+### Dashboard 2 – Brute-Force Attack Monitoring
+
+**Dashboard name:** Akshatha_Second Dashboard
+
+**Panel 1 – Directory Brute-Force Attackers IPs List**
+
+- Visualisation: Table.
+- Purpose: Identify source IP addresses generating repeated HTTP GET requests with 404 responses.
+- Expected lab attacker: `KaliIP`.
+- SPL query: Directory brute-force query from Section 4.
+
+**Panel 2 – Password Cracking – SSH**
+
+- Visualisation: Events table.
+- Purpose: Display failed SSH authentication attempts.
+- Expected lab attacker: `KaliIP`.
+- SPL query: Failed SSH authentication query from Section 6.
+
+## 8. Screenshots and Evidence
+
+The following screenshots should be maintained in the `screenshots/` directory.
+
+| Screenshot | Evidence |
+|---|---|
+| `01-kali-dirb-scan.png` | DIRB execution on Kali |
+| `02-xss-test-browser.png` | Encoded XSS test request |
+| `03-splunk-dashboard-1.png` | Web Attack Monitoring dashboard |
+| `04-kali-hydra-test.png` | Hydra execution on Kali |
+| `05-splunk-dashboard-2.png` | Brute-Force Attack Monitoring dashboard |
+
+## 9. Key Learnings
+
+Through this practical lab, I gained experience in:
+
+- Monitoring Apache access logs using Splunk.
+- Identifying suspicious HTTP GET requests.
+- Understanding HTTP 404 responses during directory discovery.
+- Detecting suspicious URL-encoded XSS request patterns.
+- Monitoring failed SSH authentication attempts.
+- Identifying source IP addresses associated with suspicious activity.
+- Writing SPL queries using search, table and stats.
+- Building separate dashboards for different security monitoring use cases.
+- Understanding how SIEM tools support security monitoring and investigation.
+
+## 10. Conclusion
+
+This lab demonstrates how Splunk can be used to monitor web server activity and authentication events.
+
+By simulating DIRB, XSS and SSH password-guessing activity in an isolated lab environment, I was able to generate security-related events, analyse the corresponding logs, identify suspicious source IP addresses and build two monitoring dashboards.
+
+The practical exercise provided hands-on experience with log analysis, SPL searches, dashboard creation and basic SOC investigation workflows.
